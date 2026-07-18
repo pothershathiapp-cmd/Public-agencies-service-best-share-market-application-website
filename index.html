@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>New Trade - Premium Trading</title>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { margin: 0; background: #ffffff; color: #333; font-family: sans-serif; }
+        .header { background: #008000; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; }
+        #chart { height: 300px; background: #f9f9f9; border-bottom: 2px solid #ddd; display: flex; align-items: flex-end; padding: 5px; }
+        .bar { flex: 1; background: #008000; margin: 0 1px; transition: height 0.5s; }
+        .main-ui { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { padding: 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; background: #008000; }
+        #admin-panel { display: none; background: #fff8e1; padding: 20px; border: 2px solid #ffd700; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="header">NEW TRADE</div>
+<div id="chart"></div>
+
+<div class="main-ui">
+    <button onclick="trade('BUY')">BUY (UP)</button>
+    <button onclick="trade('SELL')">SELL (DOWN)</button>
+    <button onclick="deposit()" style="background:#ffd700; color:black;">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+</div>
+
+<!-- Admin Access -->
+<div onclick="openAdmin()" style="position:fixed; bottom:10px; left:10px; width:30px; height:30px; background:green; border-radius:50%;"></div>
+
+<div id="admin-panel">
+    <h3>Admin Control</h3>
+    <input type="text" id="phone" placeholder="User Phone Number">
+    <input type="number" id="amt" placeholder="Amount">
+    <button onclick="addMoney()">Add to Wallet</button>
+</div>
+
+<div id="qr-section" style="display:none; text-align:center;">
+    <div id="qrcode"></div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+        authDomain: "business-mart-ce95b.firebaseapp.com",
+        databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+        projectId: "business-mart-ce95b",
+        storageBucket: "business-mart-ce95b.firebasestorage.app",
+        messagingSenderId: "170861890839",
+        appId: "1:170861890839:web:a4b5f76880e451f4533b52",
+        measurementId: "G-MPWRDJSKY0"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Chart Animation
+    setInterval(() => {
+        const c = document.getElementById('chart');
+        c.innerHTML = '';
+        for(let i=0; i<40; i++) {
+            let b = document.createElement('div');
+            b.className = 'bar';
+            b.style.height = (Math.random() * 200 + 20) + 'px';
+            c.appendChild(b);
+        }
+    }, 1000);
+
+    function deposit() {
+        let a = prompt("Amount:");
+        if(a) {
+            document.getElementById('qr-section').style.display = 'block';
+            new QRCode(document.getElementById("qrcode"), "upi://pay?pa=9609546435@mbk&am="+a);
+        }
+    }
+
+    function addMoney() {
+        let ph = document.getElementById('phone').value;
+        let am = document.getElementById('amt').value;
+        db.ref('users/' + ph).update({ balance: am });
+        alert("Balance added!");
+    }
+
+    function openAdmin() {
+        if(prompt("Password:") == "78764825500") document.getElementById('admin-panel').style.display = 'block';
+    }
+
+    function trade(t) { alert("Market " + t + " initiated."); }
+    function withdraw() { prompt("Enter UPI for withdrawal:"); }
+</script>
+</body>
+</html>
